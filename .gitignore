@@ -1,0 +1,252 @@
+# ============================================
+# Dependencies
+# ============================================
+node_modules/
+.pnp
+.pnp.js
+
+# ============================================
+# Build Outputs
+# ============================================
+dist/
+build/
+server/public/
+*.tsbuildinfo
+
+# ============================================
+# Environment Variables (CRITICAL - DO NOT COMMIT)
+# ============================================
+# 절대로 커밋하지 말 것!
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# .env.example은 커밋되어야 함 (템플릿으로 유지)
+
+# ============================================
+# Logs
+# ============================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ============================================
+# Runtime & Temporary Files
+# ============================================
+pids/
+*.pid
+*.seed
+*.pid.lock
+lib-cov
+coverage/
+.nyc_output
+.grunt
+bower_components
+.lock-wscript
+
+# ============================================
+# TypeScript
+# ============================================
+*.tsbuildinfo
+.tsbuildinfo
+tsconfig.tsbuildinfo
+node_modules/typescript/tsbuildinfo
+
+# ============================================
+# Vite
+# ============================================
+# Vite 빌드 캐시
+.vite/
+node_modules/.vite/
+vite.config.ts.timestamp-*
+vite.config.ts.*
+
+# ============================================
+# Database
+# ============================================
+# SQLite (향후 로컬 개발에 사용될 수 있음)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# PostgreSQL 로컬 데이터
+postgres-data/
+pg_data/
+
+# Drizzle 생성 파일 (마이그레이션은 커밋해야 함)
+.drizzle/
+
+# ============================================
+# Testing
+# ============================================
+coverage/
+*.lcov
+.nyc_output/
+__tests__/__snapshots__/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ============================================
+# Cache Directories
+# ============================================
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.cache
+
+# ============================================
+# IDEs and Editors
+# ============================================
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+*.code-workspace
+
+# WebStorm / IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Vim
+*.swp
+*.swo
+*~
+.*.sw[a-p]
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================
+# Operating System Files
+# ============================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network\ Trash\ Folder
+Temporary\ Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+# ============================================
+# Package Manager Files
+# ============================================
+# npm
+package-lock.json.bak
+npm-debug.log*
+
+# yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+yarn-error.log
+
+# pnpm
+pnpm-debug.log*
+.pnpm-store/
+
+# ============================================
+# Archives & Compressed Files
+# ============================================
+*.tar.gz
+*.zip
+*.rar
+*.7z
+*.gz
+*.bz2
+*.xz
+
+# ============================================
+# Miscellaneous
+# ============================================
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Session files (if stored locally)
+sessions/
+
+# Debug files
+debug/
+*.debug
+
+# ============================================
+# Security & Secrets
+# ============================================
+# SSL certificates
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.pfx
+
+# Secrets and credentials
+secrets/
+credentials/
+.npmrc
+.yarnrc
