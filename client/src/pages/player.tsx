@@ -9,9 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { HittingTable } from "@/components/HittingTable";
 import { PitchingTable } from "@/components/PitchingTable";
 import { StatsChart } from "@/components/StatsChart";
+import { PredictionCard } from "@/components/PredictionCard";
+import { PredictionChart } from "@/components/PredictionChart";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PerplexityAttribution } from "@/components/PerplexityAttribution";
 import { getPlayerHeadshotUrl, getTeamLogoUrl, getPositionColor } from "@/lib/mlb";
+import { usePrediction } from "@/hooks/use-prediction";
 import type { PlayerDetail } from "@shared/schema";
 
 export default function PlayerPage() {
@@ -28,6 +31,14 @@ export default function PlayerPage() {
   const hasHitting = (data?.stats?.hitting?.length || 0) > 0;
   const hasPitching = (data?.stats?.pitching?.length || 0) > 0;
   const defaultTab = hasHitting ? "hitting" : hasPitching ? "pitching" : "hitting";
+
+  // ML 예측 가져오기 (타입 자동 감지)
+  const predictionType = hasHitting ? "hitting" : hasPitching ? "pitching" : undefined;
+  const {
+    data: predictionData,
+    isLoading: predictionLoading,
+    error: predictionError,
+  } = usePrediction(playerId, predictionType as "hitting" | "pitching" | undefined);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -190,6 +201,9 @@ export default function PlayerPage() {
                       투구 기록
                     </TabsTrigger>
                   )}
+                  <TabsTrigger value="predictions" data-testid="tab-predictions">
+                    성적 예측
+                  </TabsTrigger>
                 </TabsList>
 
                 {hasHitting && (
@@ -221,6 +235,63 @@ export default function PlayerPage() {
                     </Card>
                   </TabsContent>
                 )}
+
+                {/* Predictions Tab */}
+                <TabsContent value="predictions" className="space-y-6">
+                  {predictionLoading ? (
+                    <div className="text-center py-12">
+                      <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" />
+                      <p className="mt-4 text-sm text-muted-foreground">예측 생성 중...</p>
+                    </div>
+                  ) : predictionError ? (
+                    <Card className="p-6">
+                      <div className="text-center">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          ML 예측 서비스를 사용할 수 없습니다
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Python ML 서비스(포트 8000)가 실행 중인지 확인해주세요
+                        </p>
+                      </div>
+                    </Card>
+                  ) : predictionData ? (
+                    <>
+                      {/* 예측 차트 */}
+                      <Card className="p-4 overflow-hidden">
+                        <h3 className="text-sm font-semibold mb-3">과거 성적 및 예측</h3>
+                        <PredictionChart
+                          historicalSplits={
+                            predictionData.type === "hitting"
+                              ? data!.stats.hitting
+                              : data!.stats.pitching
+                          }
+                          predictions={predictionData.predictions}
+                          type={predictionData.type}
+                        />
+                      </Card>
+
+                      {/* 예측 카드 */}
+                      {predictionData.predictions.map((pred, idx) => (
+                        <PredictionCard
+                          key={idx}
+                          prediction={pred}
+                          agingCurve={predictionData.aging_curve}
+                          type={predictionData.type}
+                        />
+                      ))}
+
+                      {/* ML 서비스 정보 */}
+                      <Card className="p-4 bg-muted/30">
+                        <p className="text-xs text-muted-foreground">
+                          <strong>예측 방식:</strong> Marcel 프로젝션 + Ridge Regression + XGBoost 앙상블 모델 사용
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          역대 MLB 선수 데이터 기반 학습, 에이징 커브 및 리그 평균 회귀 적용
+                        </p>
+                      </Card>
+                    </>
+                  ) : null}
+                </TabsContent>
               </Tabs>
             ) : (
               <div className="text-center py-12 text-muted-foreground">
