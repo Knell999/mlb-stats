@@ -120,5 +120,76 @@ export async function registerRoutes(
     }
   });
 
+  // ML Prediction endpoint (proxy to Python service)
+  app.get("/api/players/:id/predictions", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { type } = req.query;
+
+      const ML_SERVICE_URL = process.env.ML_SERVICE_URL || "http://localhost:8000";
+
+      // ML 서비스 헬스체크 먼저 확인
+      try {
+        const healthCheck = await fetch(`${ML_SERVICE_URL}/health`);
+        if (!healthCheck.ok) {
+          throw new Error("ML service not available");
+        }
+      } catch (healthError) {
+        return res.status(503).json({
+          error: "ML prediction service is not available",
+          detail: "Please ensure the Python ML service is running on port 8000",
+        });
+      }
+
+      // 예측 타입 자동 감지 (쿼리 파라미터가 없으면)
+      let predictionType = type as string;
+
+      if (!predictionType) {
+        // 타입이 지정되지 않으면 선수 데이터를 보고 자동 감지
+        const playerData = await fetchMLB(`/people/${id}/stats?stats=yearByYear&group=hitting`);
+        const hittingSplits = (playerData.stats?.[0]?.splits || []).filter(
+          (s: any) => s.sport?.abbreviation === "MLB" && s.gameType === "R"
+        );
+
+        if (hittingSplits.length > 0) {
+          predictionType = "hitting";
+        } else {
+          predictionType = "pitching";
+        }
+      }
+
+      // Python ML 서비스 호출
+      const mlResponse = await fetch(`${ML_SERVICE_URL}/predict/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          player_id: parseInt(id),
+          seasons_ahead: 1,
+          type: predictionType,
+        }),
+      });
+
+      if (!mlResponse.ok) {
+        const errorData = await mlResponse.json().catch(() => ({}));
+        return res.status(mlResponse.status).json({
+          error: "ML prediction failed",
+          detail: errorData.detail || "Unknown error",
+        });
+      }
+
+      const prediction = await mlResponse.json();
+      res.json(prediction);
+
+    } catch (error: any) {
+      console.error("Prediction error:", error.message);
+      res.status(500).json({
+        error: "Failed to generate prediction",
+        detail: error.message,
+      });
+    }
+  });
+
   return httpServer;
 }
